@@ -1,0 +1,139 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>PlantCare | Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+
+<body>
+
+    <div class="dashboard">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+
+            <h1 class="logo">PlantCare<span>.</span></h1>
+
+            <nav>
+                <a href="#" class="active">Dashboard</a>
+                <a href="#">My Plants</a>
+                <a href="#">Care Schedule</a>
+                <a href="#">Photo Journal</a>
+                <a href="#">Growth Tracking</a>
+            </nav>
+
+        </aside>
+
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <header class="welcome-section">
+                <div>
+                    <p class="eyebrow">YOUR PERSONAL GREENHOUSE</p>
+                    <h2>Welcome back!</h2>
+                    <p>Here's what's happening with your plants.</p>
+                </div>
+
+                <button class="primary-button">+ Add New Plant</button>
+            </header>
+
+
+            <!-- Statistics -->
+            <section class="stats-grid">
+
+                <article class="stat-card">
+                    <p>Total Plants</p>
+                    <h3>12</h3>
+                </article>
+
+                <article class="stat-card">
+                    <p>Tasks Due</p>
+                    <h3>3</h3>
+                </article>
+
+                <article class="stat-card">
+                    <p>Thriving Plants</p>
+                    <h3>10</h3>
+                </article>
+
+            </section>
+
+
+            <!-- Plant Collection -->
+            <section class="content-section">
+
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">YOUR COLLECTION</p>
+                        <h2>My Plants</h2>
+                    </div>
+
+                    <a href="#">View all</a>
+                </div>
+
+                <div class="plant-grid">
+
+                    {% for plant in plants %}
+
+                        <article class="plant-card">
+
+                            <div class="plant-image">
+                                {{ plant.emoji }}
+                            </div>
+
+                            <div class="plant-info">
+                                <h3>{{ plant.name }}</h3>
+                                <p>{{ plant.location }}</p>
+                                <span>{{ plant.care }}</span>
+                            </div>
+
+                        </article>
+
+                    {% endfor %}
+
+                </div>
+
+            </section>
+
+
+            <!-- Upcoming Care -->
+            <section class="content-section">
+
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">STAY ON TRACK</p>
+                        <h2>Upcoming Care</h2>
+                    </div>
+                </div>
+
+                <div class="care-card">
+                    <p>💧 Water Alocasia Polly</p>
+                    <span>Today</span>
+                </div>
+
+                <div class="care-card">
+                    <p>🌿 Rotate Monstera</p>
+                    <span>Tomorrow</span>
+                </div>
+
+                <div class="care-card">
+                    <p>🪴 Fertilize Golden Pothos</p>
+                    <span>Friday</span>
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+</body>
+</html>
