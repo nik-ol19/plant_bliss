@@ -23,6 +23,12 @@ plants = [
         "location": "Living Room",
         "care": "Water next week",
         "emoji": "🍃"
+    },
+    {
+        "name": "Bird of Paridise",
+        "location": "Outside",
+        "care": "Water Tomorrow",
+        "emoji": "☘️"  
     }
 ]
 

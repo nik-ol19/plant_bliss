@@ -42,8 +42,36 @@
                     <p>Here's what's happening with your plants.</p>
                 </div>
 
-                <button class="primary-button">+ Add New Plant</button>
+                <button class="primary-button"
+                        onclick="document.getElementById('addPlantForm').style.display='block'">
+                        + Add New Plant
+                </button>
             </header>
+            <section id="addPlantForm" class="form-section" style="display: none;">
+
+                <h2>Add a New Plant</h2>
+            
+                <form action="/add-plant" method="POST">
+            
+                    <label for="name">Plant Name</label>
+                    <input type="text" id="name" name="name" required>
+            
+                    <label for="location">Location</label>
+                    <input type="text" id="location" name="location" required>
+            
+                    <label for="care">Care Instructions</label>
+                    <input type="text" id="care" name="care" required>
+            
+                    <label for="emoji">Plant Emoji</label>
+                    <input type="text" id="emoji" name="emoji" value="🌱">
+            
+                    <button type="submit" class="primary-button">
+                        Save Plant
+                    </button>
+            
+                </form>
+            
+            </section>
 
 
             <!-- Statistics -->
@@ -51,7 +79,7 @@
 
                 <article class="stat-card">
                     <p>Total Plants</p>
-                    <h3>12</h3>
+                        <h3>{{ total_plants }}</h3>
                 </article>
 
                 <article class="stat-card">
