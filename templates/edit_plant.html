@@ -1,0 +1,50 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Plant | PlantCare</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+
+<body>
+
+    <main class="main-content">
+
+        <h1>Edit Plant</h1>
+
+        <form action="{{ url_for('save_plant', plant_id=plant.id) }}"
+              method="POST"
+              class="form-section">
+
+            <label for="name">Plant Name</label>
+            <input type="text" id="name" name="name"
+                   value="{{ plant.name }}" required>
+
+            <label for="location">Location</label>
+            <input type="text" id="location" name="location"
+                   value="{{ plant.location }}" required>
+
+            <label for="care">Care Instructions</label>
+            <input type="text" id="care" name="care"
+                   value="{{ plant.care }}" required>
+
+            <label for="emoji">Plant Emoji</label>
+            <input type="text" id="emoji" name="emoji"
+                   value="{{ plant.emoji }}">
+
+            <button type="submit" class="primary-button">
+                Save Changes
+            </button>
+
+            <a href="{{ url_for('home') }}">Cancel</a>
+
+        </form>
+
+    </main>
+
+</body>
+</html>

@@ -1,30 +1,35 @@
 
 plants = [
     {
+        "id": 1,
         "name": "Monstera Deliciosa",
         "location": "Living Room",
         "care": "Water in 2 days",
         "emoji": "🌿"
     },
     {
+        "id": 2,
         "name": "Alocasia Polly",
         "location": "Bedroom",
         "care": "Water today",
         "emoji": "🪴"
     },
     {
+        "id": 3,
         "name": "Golden Pothos",
         "location": "Kitchen",
         "care": "Water in 4 days",
         "emoji": "🌱"
     },
     {
+        "id": 4,
         "name": "Alocasia Melo",
         "location": "Living Room",
         "care": "Water next week",
         "emoji": "🍃"
     },
     {
+        "id": 5,
         "name": "Bird of Paridise",
         "location": "Outside",
         "care": "Water Tomorrow",
@@ -70,3 +75,20 @@ def validate_plant(name, location, care, emoji):
                 break
 
     return errors
+
+def delete_plant(plant_id):
+    for plant in plants:
+        if plant["id"] == plant_id:
+            plants.remove(plant)
+            return True
+
+    return False
+
+
+def update_plant(plant_id, updated_data):
+    for plant in plants:
+        if plant["id"] == plant_id:
+            plant.update(updated_data)
+            return True
+
+    return False
