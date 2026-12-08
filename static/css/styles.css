@@ -314,3 +314,11 @@ h1, h2, h3, p {
     font-size: 14px;
     font-weight: bold;
 }
+.error-messages {
+    background: #FBE9E7;
+    border: 1px solid #E5B8B2;
+    color: #963D35;
+    padding: 12px 18px;
+    border-radius: 7px;
+    margin-bottom: 20px;
+}

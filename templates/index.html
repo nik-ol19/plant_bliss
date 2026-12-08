@@ -12,6 +12,14 @@
           href="{{ url_for('static', filename='css/styles.css') }}">
 </head>
 
+{% if errors %}
+    <div class="error-messages">
+        {% for error in errors %}
+            <p>{{ error }}</p>
+        {% endfor %}
+    </div>
+{% endif %}
+
 <body>
 
     <div class="dashboard">
@@ -91,8 +99,9 @@
                     <p>Thriving Plants</p>
                     <h3>10</h3>
                 </article>
-
             </section>
+
+            
 
 
             <!-- Plant Collection -->
@@ -153,6 +162,7 @@
                 </div>
 
                 <div class="care-card">
+
                     <p>🪴 Fertilize Golden Pothos</p>
                     <span>Friday</span>
                 </div>
