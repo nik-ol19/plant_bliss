@@ -1,47 +1,11 @@
+from models import Plant, db
 
-plants = [
-    {
-        "id": 1,
-        "name": "Monstera Deliciosa",
-        "location": "Living Room",
-        "care": "Water in 2 days",
-        "emoji": "🌿"
-    },
-    {
-        "id": 2,
-        "name": "Alocasia Polly",
-        "location": "Bedroom",
-        "care": "Water today",
-        "emoji": "🪴"
-    },
-    {
-        "id": 3,
-        "name": "Golden Pothos",
-        "location": "Kitchen",
-        "care": "Water in 4 days",
-        "emoji": "🌱"
-    },
-    {
-        "id": 4,
-        "name": "Alocasia Melo",
-        "location": "Living Room",
-        "care": "Water next week",
-        "emoji": "🍃"
-    },
-    {
-        "id": 5,
-        "name": "Bird of Paridise",
-        "location": "Outside",
-        "care": "Water Tomorrow",
-        "emoji": "☘️"  
-    }
-]
 
 def get_plant_count():
-    return len(plants)
+    return Plant.query.count()
 
 
-def validate_plant(name, location, care, emoji):
+def validate_plant(name, location, care, emoji,exclude_plant_id=None):
     errors = []
 
     # Check required fields
@@ -65,30 +29,41 @@ def validate_plant(name, location, care, emoji):
         errors.append("Care instructions cannot exceed 250 characters.")
 
     # Check for duplicates
-    if name and location:
-        for plant in plants:
-            if (
-                plant["name"].casefold() == name.strip().casefold()
-                and plant["location"].casefold() == location.strip().casefold()
-            ):
+        if name and location:
+            duplicate = Plant.query.filter(
+                db.func.lower(Plant.name) == name.strip().lower(),
+                db.func.lower(Plant.location) == location.strip().lower()
+            ).first()
+
+            if duplicate and duplicate.id != exclude_plant_id:
                 errors.append("This plant already exists in this location.")
-                break
 
     return errors
 
 def delete_plant(plant_id):
-    for plant in plants:
-        if plant["id"] == plant_id:
-            plants.remove(plant)
-            return True
+    
+    plant = db.session.get(Plant, plant_id)
 
-    return False
+    if plant is None:
+        return False
+
+    db.session.delete(plant)
+    db.session.commit()
+
+    return True
 
 
 def update_plant(plant_id, updated_data):
-    for plant in plants:
-        if plant["id"] == plant_id:
-            plant.update(updated_data)
-            return True
+    plant = db.session.get(Plant, plant_id)
 
-    return False
+    if plant is None:
+        return False
+
+    plant.name = updated_data["name"]
+    plant.location = updated_data["location"]
+    plant.care = updated_data["care"]
+    plant.emoji = updated_data["emoji"]
+
+    db.session.commit()
+
+    return True

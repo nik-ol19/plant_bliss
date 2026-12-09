@@ -1,8 +1,17 @@
- 
-from flask import Flask, render_template, request, redirect, url_for
-from plant_manager import plants, get_plant_count, validate_plant, delete_plant, update_plant
-app = Flask(__name__)
+from flask import Flask, render_template, request, redirect, url_for, flash
+from plant_manager import get_plant_count, validate_plant, delete_plant, update_plant
+from models import Plant, db
 
+app = Flask(__name__)
+app.config["SECRET_KEY"] = "plantcare-development-key"
+
+app.config["SQLALCHEMY_DATABASE_URI"] = "postgresql+psycopg2:///plantcare"
+app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+
+db.init_app(app)
+with app.app_context():
+    result = db.session.execute(db.text("SELECT current_database()"))
+    print("Connected to database:", result.scalar())
 
 
 
@@ -10,7 +19,7 @@ app = Flask(__name__)
 def home():
     return render_template(
         "index.html",
-        plants=plants,
+        plants=Plant.query.all(),
         total_plants=get_plant_count(),
         errors=[]
     )
@@ -27,20 +36,23 @@ def add_plant():
     if errors:
         return render_template(
             "index.html",
-            plants=plants,
+            plants=Plant.query.all(),
             total_plants=get_plant_count(),
             errors=errors,
             form_data=request.form
         ), 400
+       
+    new_plant = Plant(
+        name=name,
+        location=location,
+        care=care,
+        emoji=emoji or "🌱"
+    )
 
-    new_plant = {
-        "name": name,
-        "location": location,
-        "care": care,
-        "emoji": emoji or "🌱"
-    }
+    db.session.add(new_plant)
+    db.session.commit()
 
-    plants.append(new_plant)
+    flash("Plant added successfully!", "success")
 
     return redirect(url_for("home"))
 
@@ -48,15 +60,13 @@ def add_plant():
 @app.route("/delete-plant/<int:plant_id>", methods=["POST"])
 def remove_plant(plant_id):
     delete_plant(plant_id)
+    flash("Plant deleted successfully!", "success")
     return redirect(url_for("home"))
 
 
 @app.route("/edit-plant/<int:plant_id>")
 def edit_plant(plant_id):
-    plant = next(
-        (item for item in plants if item["id"] == plant_id),
-        None
-    )
+    plant = db.session.get(Plant, plant_id)
 
     if plant is None:
         return redirect(url_for("home"))
@@ -71,6 +81,31 @@ def save_plant(plant_id):
     care = request.form.get("care", "").strip()
     emoji = request.form.get("emoji", "🌱").strip()
 
+    errors = validate_plant(
+        name,
+        location,
+        care,
+        emoji,
+        exclude_plant_id=plant_id
+    )
+
+    plant = db.session.get(Plant, plant_id)
+
+    if plant is None:
+        return redirect(url_for("home"))
+
+        return render_template(
+            "edit_plant.html",
+            plant={
+                "id": plant.id,
+                "name": name,
+                "location": location,
+                "care": care,
+                "emoji": emoji
+            },
+            errors=errors
+        ), 400
+
     updated_data = {
         "name": name,
         "location": location,
@@ -79,6 +114,7 @@ def save_plant(plant_id):
     }
 
     update_plant(plant_id, updated_data)
+    flash("Plant edited successfully!", "success")
 
     return redirect(url_for("home"))
 

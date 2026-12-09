@@ -15,6 +15,13 @@
     <main class="main-content">
 
         <h1>Edit Plant</h1>
+        {% if errors %}
+            <div class="error-messages">
+                {% for error in errors %}
+                    <p>{{ error }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
 
         <form action="{{ url_for('save_plant', plant_id=plant.id) }}"
               method="POST"
