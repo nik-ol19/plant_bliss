@@ -1,6 +1,7 @@
 from flask import Flask, render_template, request, redirect, url_for, flash
 from plant_manager import get_plant_count, validate_plant, delete_plant, update_plant
 from models import Plant, db
+from flask_migrate import Migrate
 
 app = Flask(__name__)
 app.config["SECRET_KEY"] = "plantcare-development-key"
@@ -9,6 +10,8 @@ app.config["SQLALCHEMY_DATABASE_URI"] = "postgresql+psycopg2:///plantcare"
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
 db.init_app(app)
+migrate = Migrate(app, db)
+
 with app.app_context():
     result = db.session.execute(db.text("SELECT current_database()"))
     print("Connected to database:", result.scalar())
