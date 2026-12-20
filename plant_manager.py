@@ -100,3 +100,20 @@ def get_care_logs(plant_id):
     ).order_by(
         CareLog.date_performed.desc()
     ).all()
+
+def add_care_schedule(plant_id, care_type, interval_days):
+    plant = db.session.get(Plant, plant_id)
+
+    if plant is None:
+        return False
+
+    new_schedule = CareSchedule(
+        plant_id=plant.id,
+        care_type=care_type,
+        interval_days=interval_days
+    )
+
+    db.session.add(new_schedule)
+    db.session.commit()
+
+    return True
