@@ -12,10 +12,23 @@ class Plant(db.Model):
     care = db.Column(db.String(250), nullable=False)
     emoji = db.Column(db.String(10), default="🌱")
     date_added = db.Column(
-    db.DateTime(timezone=True),
-    default=lambda: datetime.now(timezone.utc),
-    nullable=False
+        db.DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc),
+        nullable=False
 )
+    care_logs = db.relationship(
+        "CareLog",
+        backref="plant",
+        cascade="all, delete-orphan",
+        passive_deletes=True
+    )
+    care_schedules = db.relationship(
+        "CareSchedule",
+        backref="plant",
+        cascade="all, delete-orphan",
+        passive_deletes=True
+)
+
 
 class CareLog(db.Model):
     __tablename__ = "care_logs"
@@ -36,3 +49,37 @@ class CareLog(db.Model):
     )
 
     notes = db.Column(db.Text, nullable=True)
+
+
+class CareSchedule(db.Model):
+    __tablename__ = "care_schedules"
+
+    id = db.Column(db.Integer, primary_key=True)
+
+    plant_id = db.Column(
+        db.Integer,
+        db.ForeignKey("plants.id", ondelete="CASCADE"),
+        nullable=False
+    )
+
+    care_type = db.Column(db.String(100), nullable=False)
+
+    interval_days = db.Column(db.Integer, nullable=False)
+
+    date_created = db.Column(
+        db.DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc),
+        nullable=False
+    )
+
+    __table_args__ = (
+        db.UniqueConstraint(
+            "plant_id",
+            "care_type",
+            name="unique_plant_care_schedule"
+        ),
+        db.CheckConstraint(
+            "interval_days > 0",
+            name="positive_care_interval"
+        )
+    )

@@ -1,6 +1,14 @@
 from flask import Flask, render_template, request, redirect, url_for, flash
-from plant_manager import get_plant_count, validate_plant, delete_plant, update_plant
+from plant_manager import (
+    get_plant_count,
+    validate_plant,
+    delete_plant,
+    update_plant,
+    add_care_log,
+    get_care_logs
+)
 from models import Plant, db
+from datetime import datetime, timezone
 from flask_migrate import Migrate
 
 app = Flask(__name__)
@@ -77,6 +85,56 @@ def edit_plant(plant_id):
     return render_template("edit_plant.html", plant=plant)
 
 
+@app.route("/plant/<int:plant_id>")
+def plant_detail(plant_id):
+    plant = db.session.get(Plant, plant_id)
+
+    if plant is None:
+        return redirect(url_for("home"))
+
+    care_logs = get_care_logs(plant_id)
+
+    return render_template(
+        "plant_detail.html",
+        plant=plant,
+        care_logs=care_logs
+    )
+    
+@app.route("/plant/<int:plant_id>/care-log", methods=["POST"])
+def save_care_log(plant_id):
+    care_type = request.form.get("care_type", "").strip()
+    notes = request.form.get("notes", "").strip()
+    date_value = request.form.get("date_performed", "").strip()
+
+    plant = db.session.get(Plant, plant_id)
+
+    if plant is None:
+        return redirect(url_for("home"))
+
+    if not care_type:
+        flash("Please select a care activity.", "error")
+        return redirect(url_for("plant_detail", plant_id=plant_id))
+
+    date_performed = None
+
+    if date_value:
+        date_performed = datetime.combine(
+            datetime.fromisoformat(date_value).date(),
+            datetime.min.time(),
+            tzinfo=timezone.utc
+        )
+
+    add_care_log(
+        plant_id,
+        care_type,
+        notes or None,
+        date_performed
+    )
+
+    flash("Care activity recorded!", "success")
+
+    return redirect(url_for("plant_detail", plant_id=plant_id))
+
 @app.route("/update-plant/<int:plant_id>", methods=["POST"])
 def save_plant(plant_id):
     name = request.form.get("name", "").strip()
@@ -97,6 +155,7 @@ def save_plant(plant_id):
     if plant is None:
         return redirect(url_for("home"))
 
+    if errors:
         return render_template(
             "edit_plant.html",
             plant={
@@ -104,10 +163,10 @@ def save_plant(plant_id):
                 "name": name,
                 "location": location,
                 "care": care,
-                "emoji": emoji
-            },
-            errors=errors
-        ), 400
+                "emoji": emoji or "🌱"
+        },
+        errors=errors
+    ), 400
 
     updated_data = {
         "name": name,

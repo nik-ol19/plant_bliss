@@ -1,0 +1,117 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ plant.name }} | PlantCare</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+
+<body>
+
+    <main class="main-content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        {% for category, message in messages %}
+            <div class="flash-message {{ category }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
+
+        <a href="{{ url_for('home') }}">← Back to Dashboard</a>
+
+        <section class="content-section">
+
+            <div class="plant-image">
+                {{ plant.emoji }}
+            </div>
+
+            <h1>{{ plant.name }}</h1>
+            <p>{{ plant.location }}</p>
+            <p>{{ plant.care }}</p>
+
+        </section>
+
+<section class="content-section">
+
+    <h2>Record Plant Care</h2>
+
+    <form action="{{ url_for('save_care_log', plant_id=plant.id) }}"
+          method="POST"
+          class="form-section">
+
+        <label for="care_type">Care Activity</label>
+        <select id="care_type" name="care_type" required>
+            <option value="">Select an activity</option>
+            <option value="Watering">Watering</option>
+            <option value="Fertilizing">Fertilizing</option>
+            <option value="Pruning">Pruning</option>
+            <option value="Repotting">Repotting</option>
+            <option value="Rotating">Rotating</option>
+            <option value="Pest Check">Pest Check</option>
+            <option value="Other">Other</option>
+        </select>
+
+        <label for="date_performed">Date Performed</label>
+        <input type="date"
+               id="date_performed"
+               name="date_performed">
+
+        <label for="notes">Notes (Optional)</label>
+        <textarea id="notes"
+                  name="notes"
+                  rows="3"
+                  placeholder="What did you do?"></textarea>
+
+        <button type="submit" class="primary-button">
+            Save Care Activity
+        </button>
+
+    </form>
+
+</section>
+
+
+        <section class="content-section">
+
+            <h2>Care History</h2>
+
+            {% if care_logs %}
+
+                {% for log in care_logs %}
+
+                    <article class="care-card">
+
+                        <h3>{{ log.care_type }}</h3>
+
+                        <p>
+                            {{ log.date_performed.strftime("%B %d, %Y") }}
+                        </p>
+
+                        {% if log.notes %}
+                            <p>{{ log.notes }}</p>
+                        {% endif %}
+
+                    </article>
+
+                {% endfor %}
+
+            {% else %}
+
+                <p>No care activities recorded yet.</p>
+
+            {% endif %}
+
+        </section>
+
+    </main>
+
+</body>
+</html>
