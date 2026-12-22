@@ -117,3 +117,84 @@ def add_care_schedule(plant_id, care_type, interval_days):
     db.session.commit()
 
     return True
+
+def get_care_schedules(plant_id):
+    plant = db.session.get(Plant, plant_id)
+
+    if plant is None:
+        return []
+
+    return CareSchedule.query.filter_by(
+        plant_id=plant_id
+    ).all()
+
+
+def get_next_care_date(plant_id, care_type):
+    schedule = CareSchedule.query.filter_by(
+        plant_id=plant_id,
+        care_type=care_type
+    ).first()
+
+    if schedule is None:
+        return None
+
+    latest_log = CareLog.query.filter_by(
+        plant_id=plant_id,
+        care_type=care_type
+    ).order_by(
+        CareLog.date_performed.desc()
+    ).first()
+
+    if latest_log:
+        last_care_date = latest_log.date_performed
+    else:
+        last_care_date = schedule.date_created
+
+    return last_care_date + timedelta(
+        days=schedule.interval_days
+    )
+def get_care_status(next_care_date):
+    today = datetime.now(timezone.utc).date()
+    due_date = next_care_date.date()
+
+    if due_date < today:
+        return "overdue"
+
+    elif due_date == today:
+        return "due today"
+
+    else:
+        return "upcoming"
+
+
+def get_all_care_tasks():
+    tasks = {
+        "overdue": [],
+        "due_today": [],
+        "upcoming": []
+    }
+
+    schedules = CareSchedule.query.all()
+
+    for schedule in schedules:
+        next_date = get_next_care_date(
+            schedule.plant_id,
+            schedule.care_type
+        )
+
+        if next_date is None:
+            continue
+
+        status = get_care_status(next_date)
+        status_key = status.replace(" ", "_")
+
+        task = {
+            "plant_id": schedule.plant_id,
+            "plant_name": schedule.plant.name,
+            "care_type": schedule.care_type,
+            "next_date": next_date
+        }
+
+        tasks[status_key].append(task)
+
+    return tasks

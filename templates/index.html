@@ -192,20 +192,50 @@
                     </div>
                 </div>
 
-                <div class="care-card">
-                    <p>💧 Water Alocasia Polly</p>
-                    <span>Today</span>
+                <div class="care-group">
+                    <h3>Overdue</h3>
+
+                    <div class="care-card">
+                
+                    {% for task in care_tasks["overdue"] %}
+                        <div class="care-card">
+                            <p>{{ task.plant_name }} · {{ task.care_type }}</p>
+                            <span>{{ task.next_date.strftime('%b %d, %Y') }}</span>
+                        </div>
+                    {% else %}
+                        <p>No overdue care. Your plants are caught up!</p>
+                    {% endfor %}
+                    </div>
+                </div>
+                
+                <div class="care-group">
+                    <h3>Due Today</h3>
+                    <div class="care-card">
+                
+                    {% for task in care_tasks["due_today"] %}
+                        <div class="care-card">
+                            <p>{{ task.plant_name }} · {{ task.care_type }}</p>
+                            <span>Today</span>
+                        </div>
+                    {% else %}
+                        <p>No care due today.</p>
+                    {% endfor %}
+
+                    </div>
                 </div>
 
-                <div class="care-card">
-                    <p>🌿 Rotate Monstera</p>
-                    <span>Tomorrow</span>
-                </div>
-
-                <div class="care-card">
-
-                    <p>🪴 Fertilize Golden Pothos</p>
-                    <span>Friday</span>
+                
+                <div class="care-group">
+                    <h3>Upcoming</h3>
+                
+                    {% for task in care_tasks["upcoming"] %}
+                        <div class="care-card">
+                            <p>{{ task.plant_name }} · {{ task.care_type }}</p>
+                            <span>{{ task.next_date.strftime('%b %d, %Y') }}</span>
+                        </div>
+                    {% else %}
+                        <p>No upcoming care scheduled.</p>
+                    {% endfor %}
                 </div>
 
             </section>

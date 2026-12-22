@@ -374,3 +374,9 @@ h1, h2, h3, p {
     opacity: 1;
     transition: opacity 0.5s ease;
 }
+.care-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 70px;
+}

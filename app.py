@@ -5,7 +5,8 @@ from plant_manager import (
     delete_plant,
     update_plant,
     add_care_log,
-    get_care_logs
+    get_care_logs,
+    get_all_care_tasks
 )
 from models import Plant, db
 from datetime import datetime, timezone
@@ -28,10 +29,13 @@ with app.app_context():
 
 @app.route("/")
 def home():
+    tasks = get_all_care_tasks()
+
     return render_template(
         "index.html",
         plants=Plant.query.all(),
         total_plants=get_plant_count(),
+        care_tasks=tasks,
         errors=[]
     )
 
@@ -99,7 +103,7 @@ def plant_detail(plant_id):
         plant=plant,
         care_logs=care_logs
     )
-    
+
 @app.route("/plant/<int:plant_id>/care-log", methods=["POST"])
 def save_care_log(plant_id):
     care_type = request.form.get("care_type", "").strip()
