@@ -83,3 +83,35 @@ class CareSchedule(db.Model):
             name="positive_care_interval"
         )
     )
+
+
+class CareScheduleHistory(db.Model):
+    __tablename__ = "care_schedule_history"
+
+    id = db.Column(db.Integer, primary_key=True)
+
+    plant_id = db.Column(
+        db.Integer,
+        db.ForeignKey("plants.id", ondelete="CASCADE"),
+        nullable=False
+    )
+
+    schedule_id = db.Column(
+        db.Integer,
+        db.ForeignKey("care_schedules.id", ondelete="SET NULL"),
+        nullable=True
+    )
+
+    care_type = db.Column(db.String(100), nullable=False)
+
+    old_interval_days = db.Column(db.Integer, nullable=True)
+
+    new_interval_days = db.Column(db.Integer, nullable=False)
+
+    change_reason = db.Column(db.Text, nullable=True)
+
+    changed_at = db.Column(
+        db.DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc),
+        nullable=False
+    )

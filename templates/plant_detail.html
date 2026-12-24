@@ -77,40 +77,119 @@
 
 </section>
 
+<section class="content-section">
 
-        <section class="content-section">
+    <h2>Care Schedule</h2>
 
-            <h2>Care History</h2>
+    {% if care_schedules %}
 
-            {% if care_logs %}
+        {% for schedule in care_schedules %}
 
-                {% for log in care_logs %}
+            <article class="care-card">
+                <h3>{{ schedule.care_type }}</h3>
+                <p>Every {{ schedule.interval_days }} days</p>
+            </article>
 
-                    <article class="care-card">
+        {% endfor %}
 
-                        <h3>{{ log.care_type }}</h3>
+    {% else %}
 
-                        <p>
-                            {{ log.date_performed.strftime("%B %d, %Y") }}
-                        </p>
+        <p>No care schedules created yet.</p>
 
-                        {% if log.notes %}
-                            <p>{{ log.notes }}</p>
-                        {% endif %}
+    {% endif %}
 
-                    </article>
+</section>
+<section class="content-section">
 
-                {% endfor %}
+    <h2>Add Care Schedule</h2>
 
-            {% else %}
+    <form action="{{ url_for('save_care_schedule', plant_id=plant.id) }}"
+          method="POST"
+          class="form-section">
 
-                <p>No care activities recorded yet.</p>
+        <label for="care_type">Care Activity</label>
 
-            {% endif %}
+        <select id="care_type" name="care_type" required>
+            <option value="">Select an activity</option>
+            <option value="Watering">Watering</option>
+            <option value="Fertilizing">Fertilizing</option>
+            <option value="Pruning">Pruning</option>
+            <option value="Repotting">Repotting</option>
+            <option value="Rotating">Rotating</option>
+            <option value="Pest Check">Pest Check</option>
+            <option value="Other">Other</option>
+        </select>
 
-        </section>
+        <div id="custom-care-container" hidden>
+            <label for="custom_care_type">Custom Care Activity</label>
+            <input type="text"
+                   id="custom_care_type"
+                   name="custom_care_type"
+                   placeholder="Enter care activity">
+        </div>
 
-    </main>
+        <label for="interval_days">Repeat Every (Days)</label>
+        <input type="number"
+               id="interval_days"
+               name="interval_days"
+               min="1"
+               required>
 
+        <button type="submit" class="primary-button">
+            Save Care Schedule
+        </button>
+
+    </form>
+
+</section>
+<section class="content-section">
+
+    <h2>Care History</h2>
+
+        {% if care_logs %}
+
+            {% for log in care_logs %}
+
+                <article class="care-card">
+
+                    <h3>{{ log.care_type }}</h3>
+
+                    <p>
+                        {{ log.date_performed.strftime("%B %d, %Y") }}
+                    </p>
+
+                    {% if log.notes %}
+                        <p>{{ log.notes }}</p>
+                    {% endif %}
+
+                </article>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p>No care activities recorded yet.</p>
+
+        {% endif %}
+
+</section>
+
+</main>
+<script>
+    const careTypeSelect = document.getElementById("care_type");
+    const customCareContainer = document.getElementById("custom-care-container");
+    const customCareInput = document.getElementById("custom_care_type");
+
+    careTypeSelect.addEventListener("change", function () {
+        const isOther = this.value === "Other";
+
+        customCareContainer.hidden = !isOther;
+        customCareInput.required = isOther;
+
+        if (!isOther) {
+            customCareInput.value = "";
+        }
+    });
+</script>
 </body>
 </html>

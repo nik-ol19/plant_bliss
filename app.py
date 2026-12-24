@@ -6,9 +6,11 @@ from plant_manager import (
     update_plant,
     add_care_log,
     get_care_logs,
-    get_all_care_tasks
+    get_all_care_tasks,
+    get_care_schedules,
+    add_care_schedule
 )
-from models import Plant, db
+from models import Plant, db, CareScheduleHistory
 from datetime import datetime, timezone
 from flask_migrate import Migrate
 
@@ -97,11 +99,13 @@ def plant_detail(plant_id):
         return redirect(url_for("home"))
 
     care_logs = get_care_logs(plant_id)
+    care_schedules = get_care_schedules(plant_id)
 
     return render_template(
         "plant_detail.html",
         plant=plant,
-        care_logs=care_logs
+        care_logs=care_logs,
+        care_schedules=care_schedules
     )
 
 @app.route("/plant/<int:plant_id>/care-log", methods=["POST"])
@@ -136,6 +140,46 @@ def save_care_log(plant_id):
     )
 
     flash("Care activity recorded!", "success")
+
+    return redirect(url_for("plant_detail", plant_id=plant_id))
+
+@app.route("/plant/<int:plant_id>/care-schedule", methods=["POST"])
+def save_care_schedule(plant_id):
+    care_type = request.form.get("care_type", "").strip()
+    interval_value = request.form.get("interval_days", "").strip()
+
+    if care_type == "Other":
+        care_type = request.form.get("custom_care_type", "").strip()
+
+    if not care_type or not interval_value:
+        flash("Please complete all required fields.", "error")
+        return redirect(url_for("plant_detail", plant_id=plant_id))
+
+    try:
+        interval_days = int(interval_value)
+    except ValueError:
+        flash("Please enter a valid number of days.", "error")
+        return redirect(url_for("plant_detail", plant_id=plant_id))
+
+    result = add_care_schedule(
+    plant_id,
+    care_type,
+    interval_days,
+    change_reason=change_reason,
+    confirm_override=confirm_override
+    )
+
+    if result == "success":
+        flash("Care schedule created successfully!", "success")
+
+    elif result == "confirmation_required":
+        flash("This plant already has this care schedule. Confirmation is required to override it.", "error")
+
+    elif result == "not_found":
+        flash("Plant not found.", "error")
+
+    elif result == "invalid_interval":
+        flash("The interval must be greater than zero.", "error")
 
     return redirect(url_for("plant_detail", plant_id=plant_id))
 

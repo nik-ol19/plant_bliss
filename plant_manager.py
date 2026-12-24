@@ -1,4 +1,4 @@
-from models import Plant, CareLog, CareSchedule, db
+from models import Plant, CareLog, CareSchedule, CareScheduleHistory, db
 from datetime import datetime, timezone, timedelta
 
 def get_plant_count():
@@ -101,22 +101,69 @@ def get_care_logs(plant_id):
         CareLog.date_performed.desc()
     ).all()
 
-def add_care_schedule(plant_id, care_type, interval_days):
+def add_care_schedule(
+    plant_id,
+    care_type,
+    interval_days,
+    change_reason=None,
+    confirm_override=False
+):
     plant = db.session.get(Plant, plant_id)
 
     if plant is None:
-        return False
+        return "not_found"
 
-    new_schedule = CareSchedule(
-        plant_id=plant.id,
-        care_type=care_type,
-        interval_days=interval_days
-    )
+    if not isinstance(interval_days, int) or interval_days <= 0:
+        return "invalid_interval"
 
-    db.session.add(new_schedule)
-    db.session.commit()
+    existing_schedule = CareSchedule.query.filter_by(
+        plant_id=plant_id,
+        care_type=care_type
+    ).first()
 
-    return True
+    if existing_schedule and not confirm_override:
+        return "confirmation_required"
+
+    try:
+        if existing_schedule:
+            history_entry = CareScheduleHistory(
+                plant_id=plant_id,
+                schedule_id=existing_schedule.id,
+                care_type=care_type,
+                old_interval_days=existing_schedule.interval_days,
+                new_interval_days=interval_days,
+                change_reason=change_reason or "Schedule overridden"
+            )
+
+            existing_schedule.interval_days = interval_days
+
+        else:
+            new_schedule = CareSchedule(
+                plant_id=plant_id,
+                care_type=care_type,
+                interval_days=interval_days
+            )
+
+            db.session.add(new_schedule)
+            db.session.flush()
+
+            history_entry = CareScheduleHistory(
+                plant_id=plant_id,
+                schedule_id=new_schedule.id,
+                care_type=care_type,
+                old_interval_days=None,
+                new_interval_days=interval_days,
+                change_reason=change_reason or "Initial schedule"
+            )
+
+        db.session.add(history_entry)
+        db.session.commit()
+
+        return "success"
+
+    except Exception:
+        db.session.rollback()
+        raise
 
 def get_care_schedules(plant_id):
     plant = db.session.get(Plant, plant_id)
