@@ -8,8 +8,9 @@ from plant_manager import (
     get_care_logs,
     get_all_care_tasks,
     get_care_schedules,
-    add_care_schedule
-)
+    add_care_schedule,
+    update_care_schedule
+    )
 from models import Plant, db, CareScheduleHistory
 from datetime import datetime, timezone
 from flask_migrate import Migrate
@@ -145,8 +146,12 @@ def save_care_log(plant_id):
 
 @app.route("/plant/<int:plant_id>/care-schedule", methods=["POST"])
 def save_care_schedule(plant_id):
+
     care_type = request.form.get("care_type", "").strip()
     interval_value = request.form.get("interval_days", "").strip()
+    confirm_override = request.form.get("confirm_override") == "true"
+    change_reason = request.form.get("change_reason", "").strip()
+
 
     if care_type == "Other":
         care_type = request.form.get("custom_care_type", "").strip()
@@ -180,6 +185,45 @@ def save_care_schedule(plant_id):
 
     elif result == "invalid_interval":
         flash("The interval must be greater than zero.", "error")
+
+    return redirect(url_for("plant_detail", plant_id=plant_id))
+@app.route(
+    "/plant/<int:plant_id>/care-schedule/<int:schedule_id>/update",
+    methods=["POST"]
+)
+def update_care_schedule_route(plant_id, schedule_id):
+
+    interval_value = request.form.get("interval_days", "").strip()
+    change_reason = request.form.get("change_reason", "").strip()
+
+    try:
+        interval_days = int(interval_value)
+    except ValueError:
+        flash("Please enter a valid number of days.", "error")
+        return redirect(url_for("plant_detail", plant_id=plant_id))
+
+    if not change_reason:
+        flash("Please provide a reason for changing the schedule.", "error")
+        return redirect(url_for("plant_detail", plant_id=plant_id))
+
+    result = update_care_schedule(
+        plant_id,
+        schedule_id,
+        interval_days,
+        change_reason
+    )
+
+    if result == "success":
+        flash("Care schedule updated successfully!", "success")
+
+    elif result == "not_found":
+        flash("Care schedule not found.", "error")
+
+    elif result == "invalid_interval":
+        flash("The interval must be greater than zero.", "error")
+
+    elif result == "unchanged":
+        flash("The new interval is the same as the existing interval.", "error")
 
     return redirect(url_for("plant_detail", plant_id=plant_id))
 

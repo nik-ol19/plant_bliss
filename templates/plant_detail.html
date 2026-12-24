@@ -85,10 +85,54 @@
 
         {% for schedule in care_schedules %}
 
-            <article class="care-card">
-                <h3>{{ schedule.care_type }}</h3>
-                <p>Every {{ schedule.interval_days }} days</p>
-            </article>
+        <article class="care-card"
+         data-care-type="{{ schedule.care_type }}">
+
+    <div class="schedule-display">
+        <div>
+            <h3>{{ schedule.care_type }}</h3>
+            <p>Every {{ schedule.interval_days }} days</p>
+        </div>
+
+        <button type="button"
+                class="edit-schedule-button">
+            Edit
+        </button>
+    </div>
+
+    <form class="edit-schedule-form"
+          action="{{ url_for('update_care_schedule_route',
+                             plant_id=plant.id,
+                             schedule_id=schedule.id) }}"
+          method="POST"
+          hidden>
+
+        <label>Repeat Every (Days)</label>
+
+        <input type="number"
+               name="interval_days"
+               value="{{ schedule.interval_days }}"
+               min="1"
+               required>
+
+        <label>Reason for Change</label>
+
+        <textarea name="change_reason"
+                  placeholder="Why are you changing this schedule?"
+                  required></textarea>
+
+        <button type="submit" class="primary-button">
+            Save Changes
+        </button>
+
+        <button type="button"
+                class="cancel-edit-button">
+            Cancel
+        </button>
+
+    </form>
+
+</article>
 
         {% endfor %}
 
@@ -189,6 +233,100 @@
         if (!isOther) {
             customCareInput.value = "";
         }
+    });
+</script>
+
+<script>
+    const scheduleForm = document.querySelector(
+        'form[action*="care-schedule"]'
+    );
+
+    scheduleForm.addEventListener("submit", function (event) {
+        const selectedCareType = document.getElementById("care_type").value;
+
+        const existingSchedules = Array.from(
+            document.querySelectorAll("[data-care-type]")
+        ).map(schedule => schedule.dataset.careType);
+
+        const scheduleExists = existingSchedules.includes(selectedCareType);
+
+        if (!scheduleExists) {
+            return;
+        }
+
+        const confirmation = confirm(
+            `This plant already has an existing ${selectedCareType} schedule. Would you like to override it?`
+        );
+
+        if (!confirmation) {
+            event.preventDefault();
+            return;
+        }
+
+        const reason = prompt(
+            "Why are you changing this care schedule?"
+        );
+
+        if (reason === null) {
+            event.preventDefault();
+            return;
+        }
+
+        const reasonInput = document.createElement("input");
+        reasonInput.type = "hidden";
+        reasonInput.name = "change_reason";
+        reasonInput.value = reason;
+
+        const confirmationInput = document.createElement("input");
+        confirmationInput.type = "hidden";
+        confirmationInput.name = "confirm_override";
+        confirmationInput.value = "true";
+
+        this.appendChild(reasonInput);
+        this.appendChild(confirmationInput);
+    });
+</script>
+<script>
+    const editButtons = document.querySelectorAll(
+        ".edit-schedule-button"
+    );
+
+    editButtons.forEach(button => {
+        button.addEventListener("click", function () {
+            const scheduleCard = this.closest(".care-card");
+
+            const display = scheduleCard.querySelector(
+                ".schedule-display"
+            );
+
+            const editForm = scheduleCard.querySelector(
+                ".edit-schedule-form"
+            );
+
+            display.hidden = true;
+            editForm.hidden = false;
+        });
+    });
+
+    const cancelButtons = document.querySelectorAll(
+        ".cancel-edit-button"
+    );
+
+    cancelButtons.forEach(button => {
+        button.addEventListener("click", function () {
+            const scheduleCard = this.closest(".care-card");
+
+            const display = scheduleCard.querySelector(
+                ".schedule-display"
+            );
+
+            const editForm = scheduleCard.querySelector(
+                ".edit-schedule-form"
+            );
+
+            editForm.hidden = true;
+            display.hidden = false;
+        });
     });
 </script>
 </body>

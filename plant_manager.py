@@ -165,6 +165,47 @@ def add_care_schedule(
         db.session.rollback()
         raise
 
+def update_care_schedule(
+    plant_id,
+    schedule_id,
+    interval_days,
+    change_reason
+):
+    schedule = CareSchedule.query.filter_by(
+        id=schedule_id,
+        plant_id=plant_id
+    ).first()
+
+    if schedule is None:
+        return "not_found"
+
+    if type(interval_days) is not int or interval_days <= 0:
+        return "invalid_interval"
+
+    if interval_days == schedule.interval_days:
+        return "unchanged"
+
+    try:
+        history_entry = CareScheduleHistory(
+            plant_id=plant_id,
+            schedule_id=schedule.id,
+            care_type=schedule.care_type,
+            old_interval_days=schedule.interval_days,
+            new_interval_days=interval_days,
+            change_reason=change_reason
+        )
+
+        schedule.interval_days = interval_days
+
+        db.session.add(history_entry)
+        db.session.commit()
+
+        return "success"
+
+    except Exception:
+        db.session.rollback()
+        raise
+
 def get_care_schedules(plant_id):
     plant = db.session.get(Plant, plant_id)
 
@@ -245,3 +286,10 @@ def get_all_care_tasks():
         tasks[status_key].append(task)
 
     return tasks
+
+def get_care_schedule_history(plant_id):
+    return CareScheduleHistory.query.filter_by(
+        plant_id=plant_id
+    ).order_by(
+        CareScheduleHistory.changed_at.desc()
+    ).all()

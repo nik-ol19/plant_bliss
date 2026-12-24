@@ -7,7 +7,7 @@
 
 body {
     margin: 0;
-    font-family: Arial, sans-serif;
+    font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     background: #F5F3ED;
     color: #303A32;
 }
@@ -199,7 +199,9 @@ h1, h2, h3, p {
     color: #42604D;
     font-size: 12px;
     font-weight: bold;
+    font-family: monospace;
 }
+
 
 
 /* CARE SCHEDULE */
@@ -330,6 +332,7 @@ h1, h2, h3, p {
     border-radius: 6px;
     cursor: pointer;
     margin-top: 12px;
+    font-family: monospace;
 }
 
 .delete-button:hover {
@@ -345,8 +348,13 @@ h1, h2, h3, p {
     color: #294638;
     background: #E8EDE4;
     border-radius: 6px;
-    text-decoration: none;
+    text-decoration:#294638;
     font-size: 13px;
+    font-family: monospace;
+}
+.edit-button:hover {
+    background-color: #788078;
+
 }
 .flash-message {
     padding: 12px 16px;
@@ -379,4 +387,11 @@ h1, h2, h3, p {
     align-items: center;
     justify-content: space-between;
     min-height: 70px;
+    font-family: monospace;
+}
+.edit-button {
+    font-family: monospace;
+}
+.edit-button:hover{
+    color:#294638
 }
