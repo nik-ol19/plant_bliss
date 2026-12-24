@@ -9,7 +9,8 @@ from plant_manager import (
     get_all_care_tasks,
     get_care_schedules,
     add_care_schedule,
-    update_care_schedule
+    update_care_schedule,
+    get_care_schedule_history,
     )
 from models import Plant, db, CareScheduleHistory
 from datetime import datetime, timezone
@@ -101,13 +102,15 @@ def plant_detail(plant_id):
 
     care_logs = get_care_logs(plant_id)
     care_schedules = get_care_schedules(plant_id)
+    care_schedule_history = get_care_schedule_history(plant_id)
 
     return render_template(
-        "plant_detail.html",
-        plant=plant,
-        care_logs=care_logs,
-        care_schedules=care_schedules
-    )
+    "plant_detail.html",
+    plant=plant,
+    care_logs=care_logs,
+    care_schedules=care_schedules,
+    care_schedule_history=care_schedule_history
+)
 
 @app.route("/plant/<int:plant_id>/care-log", methods=["POST"])
 def save_care_log(plant_id):

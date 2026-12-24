@@ -186,6 +186,98 @@
     </form>
 
 </section>
+<section class="content-section schedule-history-section">
+
+    <div class="section-heading">
+        <h2>Schedule Change History</h2>
+        <button type="button"
+                id="view-all-history"
+                class="secondary-button"
+                hidden>
+            View All
+        </button>
+    </div>
+
+    {% if care_schedule_history %}
+
+        <div class="schedule-history-timeline">
+
+            {% for history in care_schedule_history %}
+
+                <article class="history-entry"
+                         {% if loop.index > 3 %}hidden{% endif %}>
+
+                    <button type="button"
+                            class="history-entry-toggle"
+                            aria-expanded="false">
+
+                        <span class="history-marker"></span>
+
+                        <span class="history-summary">
+                            <strong>{{ history.care_type }}</strong>
+
+                            <span>
+                                {% if history.old_interval_days is not none %}
+                                    Every {{ history.old_interval_days }} days
+                                    →
+                                {% else %}
+                                    Initial schedule →
+                                {% endif %}
+
+                                Every {{ history.new_interval_days }} days
+                            </span>
+                        </span>
+
+                        <span class="history-date">
+                            {{ history.changed_at.strftime("%b %d, %Y") }}
+                        </span>
+
+                        <span class="history-arrow">⌄</span>
+
+                    </button>
+
+                    <div class="history-details" hidden>
+
+                        <p>
+                            <strong>Previous interval:</strong>
+
+                            {% if history.old_interval_days is not none %}
+                                Every {{ history.old_interval_days }} days
+                            {% else %}
+                                No previous schedule
+                            {% endif %}
+                        </p>
+
+                        <p>
+                            <strong>New interval:</strong>
+                            Every {{ history.new_interval_days }} days
+                        </p>
+
+                        <p>
+                            <strong>Reason:</strong>
+                            {{ history.change_reason or "No reason provided" }}
+                        </p>
+
+                        <p>
+                            <strong>Changed:</strong>
+                            {{ history.changed_at.strftime("%B %d, %Y at %I:%M %p") }}
+                        </p>
+
+                    </div>
+
+                </article>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <p>No schedule changes recorded yet.</p>
+
+    {% endif %}
+
+</section>
 <section class="content-section">
 
     <h2>Care History</h2>
@@ -328,6 +420,75 @@
             display.hidden = false;
         });
     });
+</script>
+<script>
+    const historyEntries = document.querySelectorAll(
+        ".history-entry"
+    );
+
+    historyEntries.forEach(entry => {
+        const toggleButton = entry.querySelector(
+            ".history-entry-toggle"
+        );
+
+        const details = entry.querySelector(
+            ".history-details"
+        );
+
+        toggleButton.addEventListener("click", function () {
+
+            const isExpanded = this.getAttribute(
+                "aria-expanded"
+            ) === "true";
+
+            // Close all other entries first
+            historyEntries.forEach(otherEntry => {
+                const otherButton = otherEntry.querySelector(
+                    ".history-entry-toggle"
+                );
+
+                const otherDetails = otherEntry.querySelector(
+                    ".history-details"
+                );
+
+                otherButton.setAttribute("aria-expanded", "false");
+                otherDetails.hidden = true;
+            });
+
+            // Open the selected entry if it was previously closed
+            if (!isExpanded) {
+                this.setAttribute("aria-expanded", "true");
+                details.hidden = false;
+            }
+
+        });
+    });
+    const viewAllButton = document.getElementById(
+    "view-all-history"
+);
+
+if (historyEntries.length > 3) {
+    viewAllButton.hidden = false;
+}
+
+let showingAll = false;
+
+viewAllButton.addEventListener("click", function () {
+
+    showingAll = !showingAll;
+
+    historyEntries.forEach((entry, index) => {
+        if (index >= 3) {
+            entry.hidden = !showingAll;
+        }
+    });
+
+    this.textContent = showingAll
+        ? "Show Less"
+        : "View All";
+
+});
+
 </script>
 </body>
 </html>
