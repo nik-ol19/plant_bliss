@@ -395,3 +395,205 @@ h1, h2, h3, p {
 .edit-button:hover{
     color:#294638
 }
+/* PLANT DETAIL: CARE SCHEDULE EDITING */
+.schedule-display {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    width: 100%;
+}
+
+.schedule-display h3,
+.schedule-display p {
+    margin-bottom: 5px;
+}
+
+.edit-schedule-button,
+.secondary-button {
+    border: 1px solid #C9D4C8;
+    border-radius: 7px;
+    padding: 9px 14px;
+    background: #E8EDE4;
+    color: #294638;
+    cursor: pointer;
+    font: inherit;
+}
+
+.edit-schedule-button:hover,
+.secondary-button:hover {
+    background: #DCE6D8;
+}
+
+.edit-schedule-form {
+    width: 100%;
+    display: grid;
+    gap: 10px;
+}
+
+.edit-schedule-form[hidden],
+.history-details[hidden],
+.history-entry[hidden],
+#view-all-history[hidden] {
+    display: none;
+}
+
+.edit-schedule-form input,
+.edit-schedule-form textarea {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid #D8DDD5;
+    border-radius: 7px;
+    font: inherit;
+}
+
+.edit-schedule-form textarea {
+    min-height: 76px;
+    resize: vertical;
+}
+
+/* PLANT DETAIL: COMPACT SCHEDULE HISTORY TIMELINE */
+.schedule-history-section {
+    background: #FFFFFF;
+    border: 1px solid #E9E7DF;
+    border-radius: 12px;
+    padding: 24px;
+}
+
+.schedule-history-section .section-heading {
+    margin-bottom: 12px;
+}
+
+.schedule-history-timeline {
+    position: relative;
+    margin-left: 7px;
+}
+
+.schedule-history-timeline::before {
+    content: "";
+    position: absolute;
+    left: 7px;
+    top: 17px;
+    bottom: 18px;
+    width: 2px;
+    background: #DCE5D9;
+}
+
+.history-entry {
+    position: relative;
+    padding: 0 0 5px 28px;
+}
+
+.history-entry-toggle {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    padding: 13px 12px 13px 0;
+    border: 0;
+    border-bottom: 1px solid #EEF0EB;
+    background: transparent;
+    color: #303A32;
+    text-align: left;
+    cursor: pointer;
+    font: inherit;
+}
+
+.history-marker {
+    position: absolute;
+    left: -27px;
+    top: 20px;
+    width: 12px;
+    height: 12px;
+    border: 3px solid #FFFFFF;
+    border-radius: 50%;
+    background: #66866B;
+    box-shadow: 0 0 0 1px #AFC2AD;
+}
+
+.history-summary {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+}
+
+.history-summary strong {
+    font-size: 14px;
+}
+
+.history-summary > span,
+.history-date {
+    color: #71806F;
+    font-size: 12px;
+}
+
+.history-date {
+    white-space: nowrap;
+}
+
+.history-arrow {
+    color: #42604D;
+    font-size: 18px;
+    transition: transform 0.18s ease;
+}
+
+.history-entry-toggle[aria-expanded="true"] .history-arrow {
+    transform: rotate(180deg);
+}
+
+.history-entry-toggle:hover .history-summary strong,
+.history-entry-toggle:focus-visible .history-summary strong {
+    color: #42604D;
+}
+
+.history-entry-toggle:focus-visible,
+.edit-schedule-button:focus-visible,
+.secondary-button:focus-visible {
+    outline: 3px solid #9CB99A;
+    outline-offset: 3px;
+}
+
+.history-details {
+    margin: 0 12px 12px 0;
+    padding: 13px 16px;
+    border-left: 3px solid #AFC2AD;
+    border-radius: 0 7px 7px 0;
+    background: #F5F7F2;
+    font-size: 13px;
+}
+
+.history-details p {
+    margin: 0 0 8px;
+    line-height: 1.5;
+}
+
+.history-details p:last-child {
+    margin-bottom: 0;
+}
+
+@media (max-width: 650px) {
+    .schedule-history-section {
+        padding: 18px;
+    }
+
+    .history-entry-toggle {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 6px 10px;
+    }
+
+    .history-date {
+        grid-column: 1;
+        grid-row: 2;
+    }
+
+    .history-arrow {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+    }
+
+    .schedule-display {
+        align-items: flex-start;
+    }
+}

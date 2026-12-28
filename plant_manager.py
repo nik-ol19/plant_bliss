@@ -255,6 +255,14 @@ def get_care_status(next_care_date):
         return "upcoming"
 
 
+
+def get_scheduled_plant_count():
+    """Return the number of distinct plants with at least one care schedule."""
+    return db.session.query(
+        db.func.count(db.distinct(CareSchedule.plant_id))
+    ).scalar() or 0
+
+
 def get_all_care_tasks():
     tasks = {
         "overdue": [],

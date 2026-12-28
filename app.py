@@ -11,6 +11,7 @@ from plant_manager import (
     add_care_schedule,
     update_care_schedule,
     get_care_schedule_history,
+    get_scheduled_plant_count,
     )
 from models import Plant, db, CareScheduleHistory
 from datetime import datetime, timezone
@@ -40,6 +41,8 @@ def home():
         plants=Plant.query.all(),
         total_plants=get_plant_count(),
         care_tasks=tasks,
+        tasks_due=len(tasks["overdue"]) + len(tasks["due_today"]),
+        scheduled_plants=get_scheduled_plant_count(),
         errors=[]
     )
 
@@ -57,6 +60,12 @@ def add_plant():
             "index.html",
             plants=Plant.query.all(),
             total_plants=get_plant_count(),
+            care_tasks=get_all_care_tasks(),
+            tasks_due=(
+                len(get_all_care_tasks()["overdue"])
+                + len(get_all_care_tasks()["due_today"])
+            ),
+            scheduled_plants=get_scheduled_plant_count(),
             errors=errors,
             form_data=request.form
         ), 400

@@ -46,8 +46,8 @@
           method="POST"
           class="form-section">
 
-        <label for="care_type">Care Activity</label>
-        <select id="care_type" name="care_type" required>
+        <label for="log_care_type">Care Activity</label>
+        <select id="log_care_type" name="care_type" required>
             <option value="">Select an activity</option>
             <option value="Watering">Watering</option>
             <option value="Fertilizing">Fertilizing</option>
@@ -149,11 +149,12 @@
 
     <form action="{{ url_for('save_care_schedule', plant_id=plant.id) }}"
           method="POST"
-          class="form-section">
+          class="form-section"
+          id="add-care-schedule-form">
 
-        <label for="care_type">Care Activity</label>
+        <label for="schedule_care_type">Care Activity</label>
 
-        <select id="care_type" name="care_type" required>
+        <select id="schedule_care_type" name="care_type" required>
             <option value="">Select an activity</option>
             <option value="Watering">Watering</option>
             <option value="Fertilizing">Fertilizing</option>
@@ -312,13 +313,13 @@
 
 </main>
 <script>
-    const careTypeSelect = document.getElementById("care_type");
+    // Reveal the custom care activity field only when "Other" is selected.
+    const scheduleCareType = document.getElementById("schedule_care_type");
     const customCareContainer = document.getElementById("custom-care-container");
     const customCareInput = document.getElementById("custom_care_type");
 
-    careTypeSelect.addEventListener("change", function () {
+    scheduleCareType.addEventListener("change", function () {
         const isOther = this.value === "Other";
-
         customCareContainer.hidden = !isOther;
         customCareInput.required = isOther;
 
@@ -326,23 +327,20 @@
             customCareInput.value = "";
         }
     });
-</script>
 
-<script>
-    const scheduleForm = document.querySelector(
-        'form[action*="care-schedule"]'
-    );
+    // Only the Add Care Schedule form should run duplicate-schedule confirmation.
+    const addScheduleForm = document.getElementById("add-care-schedule-form");
 
-    scheduleForm.addEventListener("submit", function (event) {
-        const selectedCareType = document.getElementById("care_type").value;
+    addScheduleForm.addEventListener("submit", function (event) {
+        const selectedCareType = scheduleCareType.value === "Other"
+            ? customCareInput.value.trim()
+            : scheduleCareType.value;
 
         const existingSchedules = Array.from(
-            document.querySelectorAll("[data-care-type]")
-        ).map(schedule => schedule.dataset.careType);
+            document.querySelectorAll(".care-card[data-care-type]")
+        ).map(card => card.dataset.careType);
 
-        const scheduleExists = existingSchedules.includes(selectedCareType);
-
-        if (!scheduleExists) {
+        if (!existingSchedules.includes(selectedCareType)) {
             return;
         }
 
@@ -355,9 +353,7 @@
             return;
         }
 
-        const reason = prompt(
-            "Why are you changing this care schedule?"
-        );
+        const reason = prompt("Why are you changing this care schedule?");
 
         if (reason === null) {
             event.preventDefault();
@@ -367,128 +363,86 @@
         const reasonInput = document.createElement("input");
         reasonInput.type = "hidden";
         reasonInput.name = "change_reason";
-        reasonInput.value = reason;
+        reasonInput.value = reason.trim();
+        this.appendChild(reasonInput);
 
         const confirmationInput = document.createElement("input");
         confirmationInput.type = "hidden";
         confirmationInput.name = "confirm_override";
         confirmationInput.value = "true";
-
-        this.appendChild(reasonInput);
         this.appendChild(confirmationInput);
     });
-</script>
-<script>
-    const editButtons = document.querySelectorAll(
-        ".edit-schedule-button"
-    );
 
-    editButtons.forEach(button => {
+    // Inline schedule editing.
+    document.querySelectorAll(".edit-schedule-button").forEach(button => {
         button.addEventListener("click", function () {
-            const scheduleCard = this.closest(".care-card");
-
-            const display = scheduleCard.querySelector(
-                ".schedule-display"
-            );
-
-            const editForm = scheduleCard.querySelector(
-                ".edit-schedule-form"
-            );
-
-            display.hidden = true;
-            editForm.hidden = false;
+            const card = this.closest(".care-card");
+            card.querySelector(".schedule-display").hidden = true;
+            card.querySelector(".edit-schedule-form").hidden = false;
+            card.querySelector('input[name="interval_days"]').focus();
         });
     });
 
-    const cancelButtons = document.querySelectorAll(
-        ".cancel-edit-button"
-    );
-
-    cancelButtons.forEach(button => {
+    document.querySelectorAll(".cancel-edit-button").forEach(button => {
         button.addEventListener("click", function () {
-            const scheduleCard = this.closest(".care-card");
-
-            const display = scheduleCard.querySelector(
-                ".schedule-display"
-            );
-
-            const editForm = scheduleCard.querySelector(
-                ".edit-schedule-form"
-            );
-
-            editForm.hidden = true;
-            display.hidden = false;
+            const card = this.closest(".care-card");
+            const form = card.querySelector(".edit-schedule-form");
+            form.reset();
+            form.hidden = true;
+            card.querySelector(".schedule-display").hidden = false;
         });
     });
-</script>
-<script>
-    const historyEntries = document.querySelectorAll(
-        ".history-entry"
-    );
+
+    // Expand one schedule-history entry at a time.
+    const historyEntries = Array.from(document.querySelectorAll(".history-entry"));
 
     historyEntries.forEach(entry => {
-        const toggleButton = entry.querySelector(
-            ".history-entry-toggle"
-        );
+        const toggle = entry.querySelector(".history-entry-toggle");
+        const details = entry.querySelector(".history-details");
 
-        const details = entry.querySelector(
-            ".history-details"
-        );
+        toggle.addEventListener("click", function () {
+            const wasExpanded = this.getAttribute("aria-expanded") === "true";
 
-        toggleButton.addEventListener("click", function () {
-
-            const isExpanded = this.getAttribute(
-                "aria-expanded"
-            ) === "true";
-
-            // Close all other entries first
             historyEntries.forEach(otherEntry => {
-                const otherButton = otherEntry.querySelector(
-                    ".history-entry-toggle"
-                );
-
-                const otherDetails = otherEntry.querySelector(
-                    ".history-details"
-                );
-
-                otherButton.setAttribute("aria-expanded", "false");
-                otherDetails.hidden = true;
+                otherEntry.querySelector(".history-entry-toggle")
+                    .setAttribute("aria-expanded", "false");
+                otherEntry.querySelector(".history-details").hidden = true;
             });
 
-            // Open the selected entry if it was previously closed
-            if (!isExpanded) {
+            if (!wasExpanded) {
                 this.setAttribute("aria-expanded", "true");
                 details.hidden = false;
             }
-
         });
     });
-    const viewAllButton = document.getElementById(
-    "view-all-history"
-);
 
-if (historyEntries.length > 3) {
-    viewAllButton.hidden = false;
-}
+    // Show three records initially, with an option to reveal the full timeline.
+    const viewAllButton = document.getElementById("view-all-history");
 
-let showingAll = false;
+    if (viewAllButton && historyEntries.length > 3) {
+        viewAllButton.hidden = false;
+        let showingAll = false;
 
-viewAllButton.addEventListener("click", function () {
+        viewAllButton.addEventListener("click", function () {
+            showingAll = !showingAll;
 
-    showingAll = !showingAll;
+            historyEntries.forEach((entry, index) => {
+                if (index >= 3) {
+                    entry.hidden = !showingAll;
+                }
+            });
 
-    historyEntries.forEach((entry, index) => {
-        if (index >= 3) {
-            entry.hidden = !showingAll;
-        }
-    });
+            if (!showingAll) {
+                historyEntries.forEach(entry => {
+                    entry.querySelector(".history-entry-toggle")
+                        .setAttribute("aria-expanded", "false");
+                    entry.querySelector(".history-details").hidden = true;
+                });
+            }
 
-    this.textContent = showingAll
-        ? "Show Less"
-        : "View All";
-
-});
-
+            this.textContent = showingAll ? "Show Less" : "View All";
+        });
+    }
 </script>
 </body>
 </html>

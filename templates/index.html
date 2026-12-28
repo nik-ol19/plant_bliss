@@ -93,12 +93,12 @@
 
                 <article class="stat-card">
                     <p>Tasks Due</p>
-                    <h3>3</h3>
+                    <h3>{{ tasks_due }}</h3>
                 </article>
 
                 <article class="stat-card">
-                    <p>Thriving Plants</p>
-                    <h3>10</h3>
+                    <p>Scheduled Plants</p>
+                    <h3>{{ scheduled_plants }}</h3>
                 </article>
             </section>
 
@@ -195,8 +195,6 @@
                 <div class="care-group">
                     <h3>Overdue</h3>
 
-                    <div class="care-card">
-                
                     {% for task in care_tasks["overdue"] %}
                         <div class="care-card">
                             <p>{{ task.plant_name }} · {{ task.care_type }}</p>
@@ -205,13 +203,10 @@
                     {% else %}
                         <p>No overdue care. Your plants are caught up!</p>
                     {% endfor %}
-                    </div>
                 </div>
                 
                 <div class="care-group">
                     <h3>Due Today</h3>
-                    <div class="care-card">
-                
                     {% for task in care_tasks["due_today"] %}
                         <div class="care-card">
                             <p>{{ task.plant_name }} · {{ task.care_type }}</p>
@@ -220,11 +215,8 @@
                     {% else %}
                         <p>No care due today.</p>
                     {% endfor %}
-
-                    </div>
                 </div>
 
-                
                 <div class="care-group">
                     <h3>Upcoming</h3>
                 
