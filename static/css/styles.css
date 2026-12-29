@@ -597,3 +597,35 @@ h1, h2, h3, p {
         align-items: flex-start;
     }
 }
+
+
+
+/* Plant Photo Journal */
+
+.photo-gallery {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 28px;
+    margin-top: 24px;
+}
+
+.photo-card {
+    width: 100%;
+    max-width: 760px;
+    overflow: hidden;
+    border-radius: 14px;
+}
+
+.photo-card img {
+    width: 100%;
+    height: 320px;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+    border-radius: 14px;
+}
+
+.photo-card p {
+    margin: 10px 0;
+}

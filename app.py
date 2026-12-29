@@ -12,6 +12,7 @@ from plant_manager import (
     update_care_schedule,
     get_care_schedule_history,
     get_scheduled_plant_count,
+    get_plant_photos
     )
 from models import Plant, CareLog, CareSchedule, CareScheduleHistory, PlantPhoto, db
 
@@ -121,6 +122,7 @@ def plant_detail(plant_id):
     care_logs = get_care_logs(plant_id)
     care_schedules = get_care_schedules(plant_id)
     care_schedule_history = get_care_schedule_history(plant_id)
+    plant_photos = get_plant_photos(plant_id)
 
     return render_template(
     "plant_detail.html",
@@ -128,7 +130,7 @@ def plant_detail(plant_id):
     care_logs=care_logs,
     care_schedules=care_schedules,
     care_schedule_history=care_schedule_history,
-    plant_photos = get_plant_photos(plant_id)
+    plant_photos=plant_photos
 )
 
 @app.route("/plant/<int:plant_id>/care-log", methods=["POST"])

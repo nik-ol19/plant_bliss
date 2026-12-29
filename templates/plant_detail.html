@@ -37,6 +37,83 @@
             <p>{{ plant.care }}</p>
 
         </section>
+ 
+
+<section class="content-section photo-journal">
+
+        <h2>Photo Journal</h2>
+        
+<form
+    action="{{ url_for('upload_plant_photo_route', plant_id=plant.id) }}"
+    method="POST"
+    enctype="multipart/form-data"
+    class="form-section photo-upload-form">
+
+<label for="plant_photo">Choose a Photo</label>
+<input
+    type="file"
+    id="plant_photo"
+    name="photo"
+    accept="image/*"
+    required
+>
+
+<label for="photo_date">Photo Date</label>
+<input
+    type="date"
+    id="photo_date"
+    name="photo_date"
+    required
+>
+
+<label for="photo_notes">Notes (Optional)</label>
+<textarea
+    id="photo_notes"
+    name="notes"
+    rows="3"
+    placeholder="What's happening with your plant?"></textarea>
+
+<button type="submit" class="primary-button">
+    Add to Photo Journal
+</button>
+
+</form>
+
+        {% if plant_photos %}
+        
+            <div class="photo-gallery">
+        
+                {% for photo in plant_photos %}
+        
+                    <article class="photo-card">
+        
+                        <img
+                            src="{{ photo.image_url }}"
+                            alt="Photo of {{ plant.name }}"
+                        >
+        
+                        <p>
+                            {{ photo.photo_date.strftime("%B %d, %Y") }}
+                        </p>
+        
+                        {% if photo.notes %}
+                            <p>{{ photo.notes }}</p>
+                        {% endif %}
+        
+                    </article>
+        
+                {% endfor %}
+        
+            </div>
+        
+        {% else %}
+        
+            <p>No photos yet. Your plant's story starts here! 🌱</p>
+        
+        {% endif %}
+        
+</section>
+                
 
 <section class="content-section">
 
