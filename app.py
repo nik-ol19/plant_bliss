@@ -17,7 +17,15 @@ from models import Plant, CareLog, CareSchedule, CareScheduleHistory, PlantPhoto
 
 from datetime import datetime, timezone
 from flask_migrate import Migrate
-
+from dotenv import load_dotenv
+import os, cloudinary
+load_dotenv()
+cloudinary.config(
+    cloud_name=os.getenv("CLOUDINARY_CLOUD_NAME"),
+    api_key=os.getenv("CLOUDINARY_API_KEY"),
+    api_secret=os.getenv("CLOUDINARY_API_SECRET"),
+    secure=True
+)
 app = Flask(__name__)
 app.config["SECRET_KEY"] = "plantcare-development-key"
 
@@ -119,7 +127,8 @@ def plant_detail(plant_id):
     plant=plant,
     care_logs=care_logs,
     care_schedules=care_schedules,
-    care_schedule_history=care_schedule_history
+    care_schedule_history=care_schedule_history,
+    plant_photos = get_plant_photos(plant_id)
 )
 
 @app.route("/plant/<int:plant_id>/care-log", methods=["POST"])

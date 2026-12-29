@@ -1,5 +1,6 @@
-from models import Plant, CareLog, CareSchedule, CareScheduleHistory, db
+from models import Plant, PlantPhoto, CareLog, CareSchedule, CareScheduleHistory, db
 from datetime import datetime, timezone, timedelta
+from cloudinary_service import upload_plant_image
 
 def get_plant_count():
     return Plant.query.count()
@@ -22,6 +23,55 @@ def add_plant_photo(plant_id, image_url, public_id, photo_date, notes=None):
     db.session.commit()
 
     return new_photo
+
+
+def upload_and_save_plant_photo(
+    plant_id,
+    image_file,
+    photo_date,
+    notes=None
+):
+    upload_result = upload_plant_image(image_file)
+
+    if not upload_result:
+        return "upload_failed"
+
+    try:
+        photo = add_plant_photo(
+            plant_id=plant_id,
+            image_url=upload_result["image_url"],
+            public_id=upload_result["public_id"],
+            photo_date=photo_date,
+            notes=notes
+        )
+
+        if photo == "not_found":
+            return "not_found"
+
+        return photo
+
+    except Exception as error:
+        db.session.rollback()
+        print(f"Photo database save failed: {error}")
+        return "database_error"
+
+def get_plant_photos(plant_id):
+    return PlantPhoto.query.filter_by(
+        plant_id=plant_id
+    ).order_by(
+        PlantPhoto.photo_date.desc()
+    ).all()
+
+def delete_plant_photo(photo_id):
+    photo = db.session.get(PlantPhoto, photo_id)
+
+    if not photo:
+        return "not_found"
+
+    db.session.delete(photo)
+    db.session.commit()
+
+    return "success"
 
 def validate_plant(name, location, care, emoji, exclude_plant_id=None):
     errors = []
