@@ -15,7 +15,7 @@ class Plant(db.Model):
         db.DateTime(timezone=True),
         default=lambda: datetime.now(timezone.utc),
         nullable=False
-)
+    )
     care_logs = db.relationship(
         "CareLog",
         backref="plant",
@@ -24,6 +24,12 @@ class Plant(db.Model):
     )
     care_schedules = db.relationship(
         "CareSchedule",
+        backref="plant",
+        cascade="all, delete-orphan",
+        passive_deletes=True
+    )
+    plant_photos = db.relationship(
+        "PlantPhoto",
         backref="plant",
         cascade="all, delete-orphan",
         passive_deletes=True
@@ -111,6 +117,28 @@ class CareScheduleHistory(db.Model):
     change_reason = db.Column(db.Text, nullable=True)
 
     changed_at = db.Column(
+        db.DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc),
+        nullable=False
+    )
+
+class PlantPhoto(db.Model):
+    __tablename__ = "plant_photos"
+
+    id = db.Column(db.Integer, primary_key=True)
+
+    plant_id = db.Column(
+        db.Integer,
+        db.ForeignKey("plants.id", ondelete="CASCADE"),
+        nullable=False
+    )
+
+    image_url = db.Column(db.String(500), nullable=False)
+    public_id = db.Column(db.String(255), nullable=False)
+    photo_date = db.Column(db.Date, nullable=False)
+    notes = db.Column(db.Text, nullable=True)
+
+    date_uploaded = db.Column(
         db.DateTime(timezone=True),
         default=lambda: datetime.now(timezone.utc),
         nullable=False

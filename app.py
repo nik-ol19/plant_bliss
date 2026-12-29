@@ -13,7 +13,8 @@ from plant_manager import (
     get_care_schedule_history,
     get_scheduled_plant_count,
     )
-from models import Plant, db, CareScheduleHistory
+from models import Plant, CareLog, CareSchedule, CareScheduleHistory, PlantPhoto, db
+
 from datetime import datetime, timezone
 from flask_migrate import Migrate
 

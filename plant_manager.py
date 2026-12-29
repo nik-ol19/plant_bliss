@@ -4,7 +4,24 @@ from datetime import datetime, timezone, timedelta
 def get_plant_count():
     return Plant.query.count()
 
+def add_plant_photo(plant_id, image_url, public_id, photo_date, notes=None):
+    plant = Plant.query.get(plant_id)
 
+    if not plant:
+        return "not_found"
+
+    new_photo = PlantPhoto(
+        plant_id=plant_id,
+        image_url=image_url,
+        public_id=public_id,
+        photo_date=photo_date,
+        notes=notes
+    )
+
+    db.session.add(new_photo)
+    db.session.commit()
+
+    return new_photo
 
 def validate_plant(name, location, care, emoji, exclude_plant_id=None):
     errors = []
