@@ -1,1 +1,17 @@
+# Environment variables and secrets
 .env
+
+# Python cache files
+__pycache__/
+*.py[cod]
+
+# Virtual environment
+.venv/
+
+# Test files
+plant_test.jpg
+oversized_test.jpg
+
+# Editor and operating system files
+.DS_Store
+.vscode/

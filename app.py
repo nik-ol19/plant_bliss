@@ -12,13 +12,17 @@ from plant_manager import (
     update_care_schedule,
     get_care_schedule_history,
     get_scheduled_plant_count,
-    get_plant_photos
+    get_plant_photos,
+    upload_and_save_plant_photo,
+    delete_plant_photo
     )
 from models import Plant, CareLog, CareSchedule, CareScheduleHistory, PlantPhoto, db
 
 from datetime import datetime, timezone
 from flask_migrate import Migrate
 from dotenv import load_dotenv
+from datetime import datetime
+
 import os, cloudinary
 load_dotenv()
 cloudinary.config(
@@ -28,6 +32,14 @@ cloudinary.config(
     secure=True
 )
 app = Flask(__name__)
+app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
+@app.errorhandler(413)
+def request_entity_too_large(error):
+    flash(
+        "Your photo is too large. Please upload an image smaller than 5 MB.",
+        "error"
+    )
+    return redirect(request.referrer or url_for("home"))
 app.config["SECRET_KEY"] = "plantcare-development-key"
 
 app.config["SQLALCHEMY_DATABASE_URI"] = "postgresql+psycopg2:///plantcare"
@@ -133,6 +145,90 @@ def plant_detail(plant_id):
     plant_photos=plant_photos
 )
 
+
+@app.route("/plant/<int:plant_id>/photo", methods=["POST"])
+def upload_plant_photo_route(plant_id):
+
+    photo_file = request.files.get("photo")
+    photo_date_value = request.form.get("photo_date", "").strip()
+    notes = request.form.get("notes", "").strip()
+
+    if not photo_file or photo_file.filename == "":
+        flash("Please select a photo to upload.", "error")
+        return redirect(url_for("plant_detail", plant_id=plant_id))
+
+    if not photo_date_value:
+        flash("Please select a photo date.", "error")
+        return redirect(url_for("plant_detail", plant_id=plant_id))
+
+    try:
+        photo_date = datetime.strptime(
+            photo_date_value,
+            "%Y-%m-%d"
+        ).date()
+    except ValueError:
+        flash("Please enter a valid photo date.", "error")
+        return redirect(url_for("plant_detail", plant_id=plant_id))
+
+    photo = upload_and_save_plant_photo(
+        plant_id=plant_id,
+        image_file=photo_file,
+        photo_date=photo_date,
+        notes=notes or None
+    )
+
+    if photo == "invalid_image":
+        flash(
+            "Please upload a valid JPG, PNG, or WebP image.",
+            "error"
+    )
+
+    elif photo == "upload_failed":
+        flash("Photo upload failed. Please try again.", "error")
+
+    elif photo == "not_found":
+        if photo == "upload_failed":
+            flash("Photo upload failed. Please try again.", "error")
+
+    elif photo == "not_found":
+        flash("Plant not found.", "error")
+
+    elif photo == "database_error":
+        flash("Photo could not be saved. Please try again.", "error")
+
+    else:
+        flash("Photo added to your journal!", "success")
+
+    return redirect(url_for("plant_detail", plant_id=plant_id))
+
+@app.route(
+    "/plant/<int:plant_id>/photo/<int:photo_id>/delete",
+    methods=["POST"]
+)
+def delete_plant_photo_route(plant_id, photo_id):
+
+    photo = PlantPhoto.query.filter_by(
+        id=photo_id,
+        plant_id=plant_id
+    ).first()
+
+    if not photo:
+        flash("Photo not found.", "error")
+        return redirect(url_for("plant_detail", plant_id=plant_id))
+
+    result = delete_plant_photo(photo_id)
+
+    if result == "success":
+        flash("Photo deleted successfully.", "success")
+
+    elif result == "cloudinary_error":
+        flash("Photo could not be deleted. Please try again.", "error")
+
+    else:
+        flash("Something went wrong while deleting the photo.", "error")
+
+    return redirect(url_for("plant_detail", plant_id=plant_id))
+    
 @app.route("/plant/<int:plant_id>/care-log", methods=["POST"])
 def save_care_log(plant_id):
     care_type = request.form.get("care_type", "").strip()

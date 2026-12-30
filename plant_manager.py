@@ -1,6 +1,6 @@
 from models import Plant, PlantPhoto, CareLog, CareSchedule, CareScheduleHistory, db
 from datetime import datetime, timezone, timedelta
-from cloudinary_service import upload_plant_image
+from cloudinary_service import upload_plant_image, delete_plant_image
 
 def get_plant_count():
     return Plant.query.count()
@@ -32,6 +32,9 @@ def upload_and_save_plant_photo(
     notes=None
 ):
     upload_result = upload_plant_image(image_file)
+
+    if upload_result == "invalid_image":
+        return "invalid_image"
 
     if not upload_result:
         return "upload_failed"
@@ -67,6 +70,11 @@ def delete_plant_photo(photo_id):
 
     if not photo:
         return "not_found"
+
+    cloudinary_deleted = delete_plant_image(photo.public_id)
+
+    if not cloudinary_deleted:
+        return "cloudinary_error"
 
     db.session.delete(photo)
     db.session.commit()
