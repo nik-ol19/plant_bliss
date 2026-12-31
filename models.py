@@ -33,7 +33,15 @@ class Plant(db.Model):
         backref="plant",
         cascade="all, delete-orphan",
         passive_deletes=True
-)
+    )
+
+    growth_observations = db.relationship(
+        "GrowthObservation",
+        backref="plant",
+        cascade="all, delete-orphan",
+        passive_deletes=True
+    )
+
 
 
 class CareLog(db.Model):
@@ -143,3 +151,28 @@ class PlantPhoto(db.Model):
         default=lambda: datetime.now(timezone.utc),
         nullable=False
     )
+    
+class GrowthObservation(db.Model):
+    __tablename__ = "growth_observations"
+
+    id = db.Column(db.Integer, primary_key=True)
+
+    plant_id = db.Column(
+        db.Integer,
+        db.ForeignKey("plants.id", ondelete="CASCADE"),
+        nullable=False
+    )
+
+    observation_date = db.Column(db.Date, nullable=False)
+
+    height = db.Column(db.Numeric(6, 2), nullable=True)
+
+    leaf_count = db.Column(db.Integer, nullable=True)
+
+    notes = db.Column(db.Text, nullable=True)
+
+    date_recorded = db.Column(
+        db.DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc),
+        nullable=False
+    )    

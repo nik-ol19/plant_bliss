@@ -119,7 +119,106 @@
         
 </section>
                 
+<section class="content-section growth-journal">
 
+    <h2>Growth Journal</h2>
+
+    <form
+        action="{{ url_for('save_growth_observation', plant_id=plant.id) }}"
+        method="POST"
+        class="form-section">
+
+        <label for="observation_date">Observation Date</label>
+        <input
+            type="date"
+            id="observation_date"
+            name="observation_date"
+            required
+        >
+
+        <label for="height">Height (inches)</label>
+        <input
+            type="number"
+            id="height"
+            name="height"
+            min="0"
+            step="0.01"
+            placeholder="e.g. 12.5"
+        >
+
+        <label for="leaf_count">Leaf Count</label>
+        <input
+            type="number"
+            id="leaf_count"
+            name="leaf_count"
+            min="0"
+            step="1"
+            placeholder="e.g. 8"
+        >
+
+        <label for="growth_notes">Growth Notes</label>
+        <textarea
+            id="growth_notes"
+            name="notes"
+            rows="3"
+            placeholder="A new leaf unfurled, new growth appeared...">
+        </textarea>
+
+        <button type="submit" class="primary-button">
+            Save Growth Observation
+        </button>
+
+    </form>
+
+    {% if growth_observations %}
+
+        <div class="growth-observation-list">
+
+            {% for observation in growth_observations %}
+
+                <article class="care-card growth-entry">
+
+                    <h3>
+                        {{ observation.observation_date.strftime("%B %d, %Y") }}
+                    </h3>
+
+                    {% if observation.height is not none %}
+                        <p>Height: {{ observation.height }} inches</p>
+                    {% endif %}
+
+                    {% if observation.leaf_count is not none %}
+                        <p>Leaf Count: {{ observation.leaf_count }}</p>
+                    {% endif %}
+
+                    {% if observation.notes %}
+                        <p>{{ observation.notes }}</p>
+                    {% endif %}
+
+                    <form
+                        action="{{ url_for('delete_growth_observation_route',
+                        plant_id=plant.id,
+                        observation_id=observation.id) }}"
+                        method="POST"
+                        onsubmit="return confirm('Are you sure you want to delete this growth observation?');"
+                    >
+                    <button type="submit" class="delete-photo-button">
+                        Delete Observation
+                    </button>
+                    </form>
+
+                </article>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <p>No growth observations yet. Every new leaf has a story! 🌱</p>
+
+    {% endif %}
+
+</section>
 <section class="content-section">
 
     <h2>Record Plant Care</h2>

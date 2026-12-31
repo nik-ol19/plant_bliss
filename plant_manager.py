@@ -1,4 +1,4 @@
-from models import Plant, PlantPhoto, CareLog, CareSchedule, CareScheduleHistory, db
+from models import Plant, PlantPhoto, CareLog, CareSchedule, CareScheduleHistory, GrowthObservation, db
 from datetime import datetime, timezone, timedelta
 from cloudinary_service import upload_plant_image, delete_plant_image
 
@@ -375,4 +375,62 @@ def get_care_schedule_history(plant_id):
         plant_id=plant_id
     ).order_by(
         CareScheduleHistory.changed_at.desc()
+    ).all()
+
+def add_growth_observation(
+    plant_id,
+    observation_date,
+    height=None,
+    leaf_count=None,
+    notes=None
+):
+    plant = db.session.get(Plant, plant_id)
+
+    if not plant:
+        return "not_found"
+
+    if height is None and leaf_count is None and not (notes and notes.strip()):
+        return "empty_observation"
+
+    new_observation = GrowthObservation(
+        plant_id=plant_id,
+        observation_date=observation_date,
+        height=height,
+        leaf_count=leaf_count,
+        notes=notes.strip() if notes else None
+    )
+
+    db.session.add(new_observation)
+    db.session.commit()
+
+    return new_observation
+
+
+def get_growth_observations(plant_id):
+    return GrowthObservation.query.filter_by(
+        plant_id=plant_id
+    ).order_by(
+        GrowthObservation.observation_date.desc()
+    ).all()
+
+def delete_growth_observation(observation_id):
+    observation = db.session.get(
+        GrowthObservation,
+        observation_id
+    )
+
+    if not observation:
+        return "not_found"
+
+    db.session.delete(observation)
+    db.session.commit()
+
+    return "success"
+    
+def get_growth_observations(plant_id):
+    return GrowthObservation.query.filter_by(
+        plant_id=plant_id
+    ).order_by(
+        GrowthObservation.observation_date.desc(),
+        GrowthObservation.id.desc()
     ).all()

@@ -14,11 +14,14 @@ from plant_manager import (
     get_scheduled_plant_count,
     get_plant_photos,
     upload_and_save_plant_photo,
-    delete_plant_photo
+    delete_plant_photo,
+    get_growth_observations,
+    add_growth_observation,
+    delete_growth_observation
     )
-from models import Plant, CareLog, CareSchedule, CareScheduleHistory, PlantPhoto, db
+from models import Plant, CareLog, CareSchedule, CareScheduleHistory, PlantPhoto, GrowthObservation, db
 
-from datetime import datetime, timezone
+from datetime import datetime, date, timezone
 from flask_migrate import Migrate
 from dotenv import load_dotenv
 from datetime import datetime
@@ -135,15 +138,17 @@ def plant_detail(plant_id):
     care_schedules = get_care_schedules(plant_id)
     care_schedule_history = get_care_schedule_history(plant_id)
     plant_photos = get_plant_photos(plant_id)
+    growth_observations = get_growth_observations(plant_id)
 
     return render_template(
-    "plant_detail.html",
-    plant=plant,
-    care_logs=care_logs,
-    care_schedules=care_schedules,
-    care_schedule_history=care_schedule_history,
-    plant_photos=plant_photos
-)
+        "plant_detail.html",
+        plant=plant,
+        care_logs=care_logs,
+        care_schedules=care_schedules,
+        care_schedule_history=care_schedule_history,
+        plant_photos=plant_photos,
+        growth_observations=growth_observations
+    )
 
 
 @app.route("/plant/<int:plant_id>/photo", methods=["POST"])
@@ -201,6 +206,61 @@ def upload_plant_photo_route(plant_id):
 
     return redirect(url_for("plant_detail", plant_id=plant_id))
 
+
+
+@app.route(
+    "/plant/<int:plant_id>/growth",
+    methods=["POST"]
+)
+def save_growth_observation(plant_id):
+    observation_date_value = request.form.get(
+        "observation_date", ""
+    ).strip()
+
+    height_value = request.form.get("height", "").strip()
+    leaf_count_value = request.form.get("leaf_count", "").strip()
+    notes = request.form.get("notes", "").strip()
+
+    try:
+        observation_date = date.fromisoformat(
+            observation_date_value
+        )
+    except ValueError:
+        flash("Please provide a valid observation date.", "error")
+        return redirect(url_for("plant_detail", plant_id=plant_id))
+
+    try:
+        height = float(height_value) if height_value else None
+        leaf_count = int(leaf_count_value) if leaf_count_value else None
+
+        if height is not None and height < 0:
+            raise ValueError
+
+        if leaf_count is not None and leaf_count < 0:
+            raise ValueError
+
+    except ValueError:
+        flash("Please enter valid, non-negative growth measurements.", "error")
+        return redirect(url_for("plant_detail", plant_id=plant_id))
+
+    observation = add_growth_observation(
+        plant_id=plant_id,
+        observation_date=observation_date,
+        height=height,
+        leaf_count=leaf_count,
+        notes=notes
+    )
+
+    if observation == "not_found":
+        flash("Plant not found.", "error")
+
+    elif observation == "empty_observation":
+        flash("Please enter at least one growth detail.", "error")
+
+    else:
+        flash("Growth observation saved!", "success")
+
+    return redirect(url_for("plant_detail", plant_id=plant_id))
 @app.route(
     "/plant/<int:plant_id>/photo/<int:photo_id>/delete",
     methods=["POST"]
@@ -228,7 +288,31 @@ def delete_plant_photo_route(plant_id, photo_id):
         flash("Something went wrong while deleting the photo.", "error")
 
     return redirect(url_for("plant_detail", plant_id=plant_id))
-    
+
+@app.route(
+    "/plant/<int:plant_id>/growth/<int:observation_id>/delete",
+    methods=["POST"]
+)
+def delete_growth_observation_route(plant_id, observation_id):
+
+    observation = db.session.get(
+        GrowthObservation,
+        observation_id
+    )
+
+    if not observation or observation.plant_id != plant_id:
+        flash("Growth observation not found.", "error")
+        return redirect(url_for("plant_detail", plant_id=plant_id))
+
+    result = delete_growth_observation(observation_id)
+
+    if result == "success":
+        flash("Growth observation deleted successfully!", "success")
+    else:
+        flash("Something went wrong while deleting the observation.", "error")
+
+    return redirect(url_for("plant_detail", plant_id=plant_id))
+
 @app.route("/plant/<int:plant_id>/care-log", methods=["POST"])
 def save_care_log(plant_id):
     care_type = request.form.get("care_type", "").strip()
