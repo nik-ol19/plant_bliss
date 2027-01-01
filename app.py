@@ -17,7 +17,8 @@ from plant_manager import (
     delete_plant_photo,
     get_growth_observations,
     add_growth_observation,
-    delete_growth_observation
+    delete_growth_observation,
+    get_all_care_schedules
     )
 from models import Plant, CareLog, CareSchedule, CareScheduleHistory, PlantPhoto, GrowthObservation, db
 
@@ -69,6 +70,21 @@ def home():
         tasks_due=len(tasks["overdue"]) + len(tasks["due_today"]),
         scheduled_plants=get_scheduled_plant_count(),
         errors=[]
+    )
+@app.route("/care-schedule")
+def care_schedule_page():
+    care_schedules = get_all_care_schedules()
+
+    return render_template(
+        "care_schedule.html",
+        care_schedules=care_schedules
+    )
+    
+@app.route("/plants")
+def plants_page():
+    return render_template(
+        "plants.html",
+        plants=Plant.query.all()
     )
 
 @app.route("/add-plant", methods=["POST"])

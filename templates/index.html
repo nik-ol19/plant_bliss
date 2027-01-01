@@ -30,11 +30,11 @@
             <h1 class="logo">PlantCare<span>.</span></h1>
 
             <nav>
-                <a href="#" class="active">Dashboard</a>
-                <a href="#">My Plants</a>
-                <a href="#">Care Schedule</a>
-                <a href="#">Photo Journal</a>
-                <a href="#">Growth Tracking</a>
+                <a href="{{ url_for('home') }}" class="active">Dashboard</a>
+                <a href="{{ url_for('plants_page') }}">My Plants</a>
+                <a href="{{ url_for('home') }}#care">Care Schedule</a>
+                <a href="{{ url_for('home') }}">Photo Journal</a>
+                <a href="{{ url_for('home') }}">Growth Tracking</a>
             </nav>
 
         </aside>
@@ -129,7 +129,7 @@
 
 
             <!-- Plant Collection -->
-            <section class="content-section">
+            <section class="content-section" id="plants">
 
                 <div class="section-heading">
                     <div>
@@ -183,7 +183,7 @@
 
 
             <!-- Upcoming Care -->
-            <section class="content-section">
+            <section class="content-section" id="care">
 
                 <div class="section-heading">
                     <div>

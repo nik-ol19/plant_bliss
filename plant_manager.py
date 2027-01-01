@@ -291,7 +291,12 @@ def get_care_schedules(plant_id):
         plant_id=plant_id
     ).all()
 
-
+def get_all_care_schedules():
+    return CareSchedule.query.join(Plant).order_by(
+        Plant.name,
+        CareSchedule.care_type
+    ).all()
+    
 def get_next_care_date(plant_id, care_type):
     schedule = CareSchedule.query.filter_by(
         plant_id=plant_id,
@@ -426,7 +431,7 @@ def delete_growth_observation(observation_id):
     db.session.commit()
 
     return "success"
-    
+
 def get_growth_observations(plant_id):
     return GrowthObservation.query.filter_by(
         plant_id=plant_id

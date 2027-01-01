@@ -1,0 +1,107 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>PlantCare | My Plants</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+
+<body>
+
+    <div class="dashboard">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+
+            <h1 class="logo">PlantCare<span>.</span></h1>
+
+            <nav>
+                <a href="{{ url_for('home') }}">Dashboard</a>
+                <a href="{{ url_for('plants_page') }}" class="active">My Plants</a>
+                <a href="{{ url_for('home') }}">Care Schedule</a>
+                <a href="{{ url_for('home') }}">Photo Journal</a>
+                <a href="{{ url_for('home') }}">Growth Tracking</a>
+            </nav>
+
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <header class="welcome-section">
+                <div>
+                    <p class="eyebrow">YOUR PERSONAL GREENHOUSE</p>
+                    <h2>My Plants</h2>
+                    <p>Every plant has a place in your collection.</p>
+                </div>
+
+                <a href="{{ url_for('home') }}" class="primary-button">
+                    Back to Dashboard
+                </a>
+            </header>
+
+            <section class="content-section">
+
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">YOUR COLLECTION</p>
+                        <h2>Plant Collection</h2>
+                    </div>
+
+                    <span>{{ plants|length }} Plants</span>
+                </div>
+
+                <div class="collection-grid">
+
+                    {% for plant in plants %}
+
+                        <article class="collection-card">
+
+                            <div class="plant-image">
+                                {{ plant.emoji }}
+                            </div>
+
+                            <div class="plant-info">
+                                <h3>{{ plant.name }}</h3>
+                                <p>{{ plant.location }}</p>
+                                <span>{{ plant.care }}</span>
+                            </div>
+
+                            <div class="collection-actions">
+
+                                <a href="{{ url_for('plant_detail', plant_id=plant.id) }}"
+                                   class="primary-button">
+                                    View Plant
+                                </a>
+
+                                <a href="{{ url_for('edit_plant', plant_id=plant.id) }}"
+                                   class="edit-button">
+                                    Edit
+                                </a>
+
+                            </div>
+
+                        </article>
+
+                    {% else %}
+
+                        <p>Your collection is waiting for its first plant! 🌱</p>
+
+                    {% endfor %}
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+</body>
+</html>
